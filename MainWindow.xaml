@@ -1,0 +1,215 @@
+<Window x:Class="StarFounder.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:StarFounder"
+        Title="StarFounder" Height="900" Width="1400"
+        WindowStartupLocation="CenterScreen">
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        
+        <!-- Панель управления -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+            <Button Content="Выбрать файл" 
+                    Click="SelectFileButton_Click" 
+                    Padding="15,5"
+                    Margin="0,0,10,0"
+                    MinWidth="120"/>
+            <Button x:Name="ProcessButton"
+                    Content="Обработать" 
+                    Click="ProcessButton_Click" 
+                    Padding="15,5"
+                    Margin="0,0,10,0"
+                    MinWidth="120"
+                    IsEnabled="False"/>
+            <Button Content="Настройки" 
+                    Click="SettingsButton_Click" 
+                    Padding="15,5"
+                    Margin="0,0,10,0"
+                    MinWidth="120"/>
+            <Separator Margin="10,0" VerticalAlignment="Center"/>
+            <Button Content="+" 
+                    Click="ZoomInButton_Click" 
+                    Padding="10,5"
+                    Margin="0,0,5,0"
+                    MinWidth="40"
+                    FontSize="16"
+                    FontWeight="Bold"
+                    ToolTip="Увеличить"/>
+            <Button Content="−" 
+                    Click="ZoomOutButton_Click" 
+                    Padding="10,5"
+                    Margin="0,0,10,0"
+                    MinWidth="40"
+                    FontSize="16"
+                    FontWeight="Bold"
+                    ToolTip="Уменьшить"/>
+            <TextBlock x:Name="StatusTextBlock"
+                       Text="Выберите изображение для обработки" 
+                       VerticalAlignment="Center"
+                       Margin="10,0,0,0"
+                       Foreground="Gray"/>
+        </StackPanel>
+
+        <!-- Панель настроек -->
+        <Expander x:Name="SettingsExpander" 
+                  Grid.Row="1" 
+                  Header="Настройки детектирования" 
+                  IsExpanded="False"
+                  Margin="0,0,0,10">
+            <Grid Margin="10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Порог -->
+                <GroupBox Grid.Column="0" Header="Порог" Margin="5">
+                    <StackPanel Margin="5">
+                        <CheckBox x:Name="UseAdaptiveThresholdCheckBox"
+                                  Content="Адаптивный порог"
+                                  IsChecked="True"
+                                  Checked="SettingsChanged"
+                                  Unchecked="SettingsChanged"/>
+                        <TextBlock Text="Фиксированный порог:" Margin="0,10,0,5"/>
+                        <Slider x:Name="FixedThresholdSlider"
+                                Minimum="0" Maximum="255" Value="50"
+                                TickFrequency="5" IsSnapToTickEnabled="True"
+                                ValueChanged="SettingsChanged"/>
+                        <TextBlock Text="{Binding ElementName=FixedThresholdSlider, Path=Value, StringFormat='Значение: {0:F0}'}"
+                                   HorizontalAlignment="Center"/>
+                        <TextBlock Text="Коэффициент адаптивного порога:" Margin="0,10,0,5"/>
+                        <Slider x:Name="AdaptiveThresholdFactorSlider"
+                                Minimum="1.0" Maximum="5.0" Value="2.5"
+                                TickFrequency="0.1" IsSnapToTickEnabled="False"
+                                ValueChanged="SettingsChanged"/>
+                        <TextBlock Text="{Binding ElementName=AdaptiveThresholdFactorSlider, Path=Value, StringFormat='Значение: {0:F2}'}"
+                                   HorizontalAlignment="Center"/>
+                        <TextBlock Text="Мин. размер звезды (пикселей):" Margin="0,10,0,5"/>
+                        <Slider x:Name="MinStarSizePixelsSlider"
+                                Minimum="1" Maximum="50" Value="5"
+                                TickFrequency="1" IsSnapToTickEnabled="True"
+                                ValueChanged="SettingsChanged"/>
+                        <TextBlock Text="{Binding ElementName=MinStarSizePixelsSlider, Path=Value, StringFormat='Размер: {0:F0}'}"
+                                   HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </GroupBox>
+
+                <!-- Фильтры -->
+                <GroupBox Grid.Column="1" Header="Фильтры" Margin="5">
+                    <StackPanel Margin="5">
+                        <CheckBox x:Name="UseGaussianBlurCheckBox"
+                                  Content="Gaussian Blur"
+                                  IsChecked="True"
+                                  Checked="SettingsChanged"
+                                  Unchecked="SettingsChanged"/>
+                        <TextBlock Text="Размер ядра:" Margin="0,5,0,5"/>
+                        <Slider x:Name="GaussianBlurSizeSlider"
+                                Minimum="3" Maximum="15" Value="3"
+                                TickFrequency="2" IsSnapToTickEnabled="True"
+                                ValueChanged="SettingsChanged"/>
+                        <TextBlock Text="{Binding ElementName=GaussianBlurSizeSlider, Path=Value, StringFormat='Размер: {0:F0}'}"
+                                   HorizontalAlignment="Center"/>
+                        <CheckBox x:Name="UseMedianFilterCheckBox"
+                                  Content="Median Filter"
+                                  IsChecked="False"
+                                  Margin="0,10,0,0"
+                                  Checked="SettingsChanged"
+                                  Unchecked="SettingsChanged"/>
+                        <TextBlock Text="Размер ядра:" Margin="0,5,0,5"/>
+                        <Slider x:Name="MedianFilterSizeSlider"
+                                Minimum="3" Maximum="15" Value="3"
+                                TickFrequency="2" IsSnapToTickEnabled="True"
+                                ValueChanged="SettingsChanged"/>
+                        <TextBlock Text="{Binding ElementName=MedianFilterSizeSlider, Path=Value, StringFormat='Размер: {0:F0}'}"
+                                   HorizontalAlignment="Center"/>
+                        <CheckBox x:Name="UseBackgroundSubtractionCheckBox"
+                                  Content="Вычитание фона (для светлых изображений)"
+                                  IsChecked="True"
+                                  Margin="0,10,0,0"
+                                  Checked="SettingsChanged"
+                                  Unchecked="SettingsChanged"/>
+                    </StackPanel>
+                </GroupBox>
+
+                <!-- Параметры звезд -->
+                <GroupBox Grid.Column="2" Header="Параметры звезд" Margin="5">
+                    <StackPanel Margin="5">
+                        <TextBlock Text="Мин. пикселей:" Margin="0,0,0,5"/>
+                        <Slider x:Name="MinPointsCountSlider"
+                                Minimum="1" Maximum="20" Value="3"
+                                TickFrequency="1" IsSnapToTickEnabled="True"
+                                ValueChanged="SettingsChanged"/>
+                        <TextBlock Text="{Binding ElementName=MinPointsCountSlider, Path=Value, StringFormat='Значение: {0:F0}'}"
+                                   HorizontalAlignment="Center"/>
+                        <TextBlock Text="Мин. отступ от края:" Margin="0,10,0,5"/>
+                        <Slider x:Name="MinBorderMarginSlider"
+                                Minimum="0" Maximum="100" Value="10"
+                                TickFrequency="5" IsSnapToTickEnabled="True"
+                                ValueChanged="SettingsChanged"/>
+                        <TextBlock Text="{Binding ElementName=MinBorderMarginSlider, Path=Value, StringFormat='Отступ: {0:F0}'}"
+                                   HorizontalAlignment="Center"/>
+                        <TextBlock Text="Мин. контраст:" Margin="0,10,0,5"/>
+                        <Slider x:Name="MinContrastSlider"
+                                Minimum="0" Maximum="100" Value="30"
+                                TickFrequency="5" IsSnapToTickEnabled="True"
+                                ValueChanged="SettingsChanged"/>
+                        <TextBlock Text="{Binding ElementName=MinContrastSlider, Path=Value, StringFormat='Контраст: {0:F0}'}"
+                                   HorizontalAlignment="Center"/>
+                        <TextBlock Text="Радиус маркера:" Margin="0,10,0,5"/>
+                        <Slider x:Name="MarkerRadiusSlider"
+                                Minimum="5" Maximum="30" Value="10"
+                                TickFrequency="1" IsSnapToTickEnabled="True"
+                                ValueChanged="SettingsChanged"/>
+                        <TextBlock Text="{Binding ElementName=MarkerRadiusSlider, Path=Value, StringFormat='Радиус: {0:F0}'}"
+                                   HorizontalAlignment="Center"/>
+                        <TextBlock Text="Толщина линии:" Margin="0,10,0,5"/>
+                        <Slider x:Name="MarkerThicknessSlider"
+                                Minimum="1" Maximum="10" Value="3"
+                                TickFrequency="1" IsSnapToTickEnabled="True"
+                                ValueChanged="SettingsChanged"/>
+                        <TextBlock Text="{Binding ElementName=MarkerThicknessSlider, Path=Value, StringFormat='Толщина: {0:F0}'}"
+                                   HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </GroupBox>
+            </Grid>
+        </Expander>
+        
+        <!-- Панель с изображениями -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="10"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            
+            <!-- Исходное изображение -->
+            <GroupBox Grid.Column="0" Header="Исходное изображение">
+                <local:ZoomableImageViewer x:Name="SourceImageViewer"
+                                    SourceChanged="SourceImageViewer_SourceChanged"
+                                    ScrollChanged="SourceImageViewer_ScrollChanged"/>
+            </GroupBox>
+            
+            <!-- Разделитель -->
+            <GridSplitter Grid.Column="1" 
+                         HorizontalAlignment="Stretch" 
+                         Background="LightGray"/>
+            
+            <!-- Результат -->
+            <GroupBox Grid.Column="2" Header="Результат обработки">
+                <local:ZoomableImageViewer x:Name="ResultImageViewer"
+                                     SourceChanged="ResultImageViewer_SourceChanged"
+                                     ScrollChanged="ResultImageViewer_ScrollChanged"/>
+            </GroupBox>
+        </Grid>
+    </Grid>
+</Window>
